@@ -3,6 +3,7 @@ import pytest
 
 from anderson_acceleration import (
     anderson_accelerate,
+    mixing_diagnostics,
     project_iterations_to_tolerance,
     residual_diagnostics,
     solve_tanh_adjoint,
@@ -133,6 +134,19 @@ def test_iteration_projection_marks_noncontractive_history() -> None:
     report = project_iterations_to_tolerance([1.0, 1.1, 1.2], target=1e-3)
 
     assert report["projected_additional_iterations"] is None
+
+
+def test_mixing_diagnostics_expose_history_conditioning() -> None:
+    report = mixing_diagnostics(
+        [np.array([1.0, 0.0]), np.array([0.9, 0.1]), np.array([0.8, 0.2])],
+        regularization=1e-8,
+    )
+
+    assert report["history_size"] == 3
+    assert report["coefficient_sum"] == pytest.approx(1.0)
+    assert report["coefficient_l1_norm"] >= 1.0
+    assert report["gram_condition_number"] > 1.0
+    assert 0 < report["effective_history_size"] <= 3.0
 
 
 def test_residual_guard_rejects_unstable_accelerated_steps() -> None:

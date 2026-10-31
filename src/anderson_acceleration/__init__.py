@@ -32,7 +32,7 @@ from .ml import (
     tanh_implicit_input_gradient,
     tanh_implicit_parameter_gradients,
 )
-from .solver import AndersonResult, anderson_accelerate, project_iterations_to_tolerance, residual_diagnostics
+from .solver import AndersonResult, anderson_accelerate, mixing_diagnostics, project_iterations_to_tolerance, residual_diagnostics
 
 __all__ = [
     "AndersonResult",
@@ -54,6 +54,7 @@ __all__ = [
     "fit_softmax_readout",
     "make_equilibrium_weights",
     "make_two_moons",
+    "mixing_diagnostics",
     "readout_accuracy",
     "readout_probabilities",
     "readout_probability_metrics",

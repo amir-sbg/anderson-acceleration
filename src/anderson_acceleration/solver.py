@@ -87,6 +87,34 @@ def project_iterations_to_tolerance(
     }
 
 
+def mixing_diagnostics(
+    residuals: Sequence[ArrayLike],
+    regularization: float = 1e-12,
+) -> dict[str, float | int]:
+    if not residuals:
+        raise ValueError("residuals must not be empty")
+    if regularization < 0 or not np.isfinite(regularization):
+        raise ValueError("regularization must be finite and non-negative")
+    vectors = [_as_float_array(value, "residual").reshape(-1) for value in residuals]
+    if len({vector.size for vector in vectors}) != 1:
+        raise ValueError("residuals must have the same size")
+
+    matrix = np.column_stack(vectors)
+    gram = matrix.T @ matrix
+    stabilized = gram + regularization * np.eye(len(vectors))
+    coefficients = _mixing_coefficients(vectors, regularization)
+    return {
+        "history_size": len(vectors),
+        "gram_condition_number": float(np.linalg.cond(stabilized)),
+        "coefficient_sum": float(coefficients.sum()),
+        "coefficient_l1_norm": float(np.linalg.norm(coefficients, ord=1)),
+        "max_abs_coefficient": float(np.max(np.abs(coefficients))),
+        "effective_history_size": float(
+            1.0 / max(float(np.sum(coefficients**2)), 1e-300)
+        ),
+    }
+
+
 def anderson_accelerate(
     fixed_point: FixedPointMap,
     x0: ArrayLike,
