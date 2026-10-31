@@ -28,6 +28,8 @@ class ImplicitAdjointResult:
     adjoint: np.ndarray
     linear_residual_norm: float
     system_condition_number: float
+    smallest_system_singular_value: float
+    gradient_amplification: float
 
 
 @dataclass(frozen=True)
@@ -181,10 +183,15 @@ def solve_tanh_adjoint(
     except np.linalg.LinAlgError:
         adjoint = np.linalg.lstsq(system, gradient, rcond=None)[0]
     residual = system @ adjoint - gradient
+    singular_values = np.linalg.svd(system, compute_uv=False)
     return ImplicitAdjointResult(
         adjoint=adjoint,
         linear_residual_norm=float(np.linalg.norm(residual)),
         system_condition_number=float(np.linalg.cond(system)),
+        smallest_system_singular_value=float(singular_values[-1]),
+        gradient_amplification=float(
+            np.linalg.norm(adjoint) / max(float(np.linalg.norm(gradient)), 1e-300)
+        ),
     )
 
 

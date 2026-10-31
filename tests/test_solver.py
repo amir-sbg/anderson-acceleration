@@ -285,6 +285,8 @@ def test_tanh_adjoint_matches_diagonal_closed_form() -> None:
     np.testing.assert_allclose(result.adjoint, np.full(3, 1.25))
     assert result.linear_residual_norm < 1e-12
     assert result.system_condition_number == pytest.approx(1.0)
+    assert result.smallest_system_singular_value == pytest.approx(0.8)
+    assert result.gradient_amplification == pytest.approx(1.25)
 
 
 def test_tanh_adjoint_rejects_gradient_shape_mismatch() -> None:
