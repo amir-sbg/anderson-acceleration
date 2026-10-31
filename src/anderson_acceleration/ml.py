@@ -20,6 +20,7 @@ class EquilibriumDiagnostics:
     local_jacobian_norm: float
     local_jacobian_spectral_radius: float
     contraction_margin: float
+    implicit_inverse_norm_bound: float
 
 
 @dataclass(frozen=True)
@@ -145,6 +146,9 @@ def tanh_equilibrium_diagnostics(
         local_jacobian_norm=local_norm,
         local_jacobian_spectral_radius=local_radius,
         contraction_margin=float(1.0 - local_norm),
+        implicit_inverse_norm_bound=(
+            float(1.0 / (1.0 - local_norm)) if local_norm < 1.0 else float("inf")
+        ),
     )
 
 

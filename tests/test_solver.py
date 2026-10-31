@@ -257,6 +257,17 @@ def test_tanh_equilibrium_diagnostics_report_local_contraction() -> None:
     assert diagnostics.local_jacobian_norm == pytest.approx(0.4)
     assert diagnostics.local_jacobian_spectral_radius == pytest.approx(0.4)
     assert diagnostics.contraction_margin == pytest.approx(0.6)
+    assert diagnostics.implicit_inverse_norm_bound == pytest.approx(1 / 0.6)
+
+
+def test_equilibrium_diagnostics_flag_unbounded_contraction_gain() -> None:
+    diagnostics = tanh_equilibrium_diagnostics(
+        hidden_state=np.zeros(2),
+        recurrent_weight=1.1 * np.eye(2),
+    )
+
+    assert diagnostics.contraction_margin < 0
+    assert np.isinf(diagnostics.implicit_inverse_norm_bound)
 
 
 def test_tanh_equilibrium_diagnostics_reject_shape_mismatch() -> None:
