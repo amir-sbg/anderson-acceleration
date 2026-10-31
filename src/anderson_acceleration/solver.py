@@ -60,6 +60,33 @@ def residual_diagnostics(
     }
 
 
+def project_iterations_to_tolerance(
+    residual_history: Sequence[float],
+    target: float,
+    window: int = 5,
+) -> dict[str, float | int | None]:
+    values = _as_float_array(residual_history, "residual_history").reshape(-1)
+    if target <= 0 or not np.isfinite(target):
+        raise ValueError("target must be positive and finite")
+    if window < 1:
+        raise ValueError("window must be positive")
+    ratios = _residual_ratios(values)
+    factor = float(np.median(ratios[-window:])) if ratios.size else 1.0
+    current = float(values[-1])
+    if current <= target:
+        projected: int | None = 0
+    elif not 0.0 < factor < 1.0:
+        projected = None
+    else:
+        projected = int(np.ceil(np.log(target / current) / np.log(factor)))
+    return {
+        "current_residual": current,
+        "target_residual": float(target),
+        "empirical_convergence_factor": factor,
+        "projected_additional_iterations": projected,
+    }
+
+
 def anderson_accelerate(
     fixed_point: FixedPointMap,
     x0: ArrayLike,

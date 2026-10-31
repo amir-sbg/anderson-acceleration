@@ -3,6 +3,7 @@ import pytest
 
 from anderson_acceleration import (
     anderson_accelerate,
+    project_iterations_to_tolerance,
     residual_diagnostics,
     solve_tanh_adjoint,
     solve_tanh_equilibrium,
@@ -116,6 +117,22 @@ def test_residual_diagnostics_reject_bad_history() -> None:
         residual_diagnostics([1.0], stagnation_window=0)
     with pytest.raises(ValueError, match="finite"):
         residual_diagnostics([1.0, 0.5], improvement_tol=np.nan)
+
+
+def test_iteration_projection_uses_empirical_linear_rate() -> None:
+    report = project_iterations_to_tolerance(
+        [1.0, 0.5, 0.25, 0.125],
+        target=0.015625,
+    )
+
+    assert report["empirical_convergence_factor"] == pytest.approx(0.5)
+    assert report["projected_additional_iterations"] == 3
+
+
+def test_iteration_projection_marks_noncontractive_history() -> None:
+    report = project_iterations_to_tolerance([1.0, 1.1, 1.2], target=1e-3)
+
+    assert report["projected_additional_iterations"] is None
 
 
 def test_residual_guard_rejects_unstable_accelerated_steps() -> None:
