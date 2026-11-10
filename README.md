@@ -18,6 +18,7 @@ the solver stores recent residuals `g(x) - x`, solves a small constrained least-
 - guarded implicit solves with optional fail-fast handling for unconverged states
 - local Jacobian norm, spectral radius, contraction-margin checks, implicit inverse bounds, and batch stability summaries
 - implicit adjoint, input-gradient, and parameter-gradient solves with backward-system conditioning and gradient-amplification diagnostics
+- forward-mode equilibrium sensitivities and finite-difference checks for implicit input gradients
 - a two-moons classifier using converged hidden states as features
 - train-statistic feature standardization and a softmax readout with NLL, Brier, entropy, and calibration diagnostics
 - a ridge-regression gradient fixed-point experiment
@@ -85,7 +86,7 @@ anderson_accelerate(
 
 The returned `AndersonResult` contains the solution, convergence flag, iteration count, final residual, residual history, accelerated-step count, guard rejections, and history restarts. A guarded rejection clears stale mixing history by default, which is useful when an implicit layer is only locally contractive. `residual_diagnostics` summarizes reduction, residual ratios, best iteration, monotonicity, and stagnation without rerunning the map. The iteration projection and mixing diagnostics expose empirical convergence speed, residual-Gram conditioning, and unstable coefficient growth.
 
-The ML helpers expose `solve_tanh_equilibrium`, `solve_tanh_adjoint`, `tanh_implicit_input_gradient`, `tanh_implicit_parameter_gradients`, `tanh_equilibrium_diagnostics`, `equilibrium_features`, `equilibrium_stability_summary`, `standardize_features`, `fit_softmax_readout`, and `fit_ridge_fixed_point`.
+The ML helpers expose equilibrium solves, forward and reverse implicit sensitivities, gradient checks, stability diagnostics, equilibrium features, calibrated readouts, and the ridge fixed-point experiment.
 
 ## Project layout
 

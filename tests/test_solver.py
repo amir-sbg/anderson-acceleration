@@ -3,6 +3,7 @@ import pytest
 
 from anderson_acceleration import (
     anderson_accelerate,
+    check_tanh_input_gradient,
     mixing_diagnostics,
     project_iterations_to_tolerance,
     residual_diagnostics,
@@ -395,6 +396,27 @@ def test_equilibrium_jvp_matches_directional_finite_difference() -> None:
         atol=1e-7,
     )
     assert result.linear_residual_norm < 1e-12
+
+
+def test_input_gradient_check_reports_small_error() -> None:
+    report = check_tanh_input_gradient(
+        np.array([0.3, -0.2]),
+        np.array([[0.20, -0.04], [0.03, 0.15]]),
+        np.array([[0.5, -0.1], [0.2, 0.4]]),
+        np.array([0.01, -0.02]),
+        np.array([0.7, -0.3]),
+    )
+
+    assert report.max_absolute_error < 1e-7
+    assert report.relative_l2_error < 1e-6
+    assert report.cosine_similarity == pytest.approx(1.0)
+
+
+def test_input_gradient_check_rejects_bad_step_size() -> None:
+    with pytest.raises(ValueError, match="epsilon"):
+        check_tanh_input_gradient(
+            np.ones(1), np.eye(1) * 0.1, np.ones((1, 1)), np.zeros(1), np.ones(1), epsilon=0
+        )
 
 
 def test_tanh_equilibrium_rejects_shape_mismatch() -> None:

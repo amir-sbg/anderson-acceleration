@@ -53,6 +53,15 @@ class EquilibriumTangentResult:
     system_condition_number: float
 
 
+@dataclass(frozen=True)
+class GradientCheckResult:
+    analytical_gradient: np.ndarray
+    numerical_gradient: np.ndarray
+    max_absolute_error: float
+    relative_l2_error: float
+    cosine_similarity: float
+
+
 def solve_tanh_equilibrium(
     input_vector,
     recurrent_weight,
@@ -282,6 +291,62 @@ def tanh_equilibrium_jvp(
         hidden_tangent=tangent,
         linear_residual_norm=float(np.linalg.norm(system @ tangent - right_hand_side)),
         system_condition_number=float(np.linalg.cond(system)),
+    )
+
+
+def check_tanh_input_gradient(
+    input_vector,
+    recurrent_weight,
+    input_weight,
+    bias,
+    hidden_gradient,
+    *,
+    epsilon: float = 1e-5,
+    solver_options: dict | None = None,
+) -> GradientCheckResult:
+    """Compare an implicit input gradient with central finite differences."""
+
+    if not np.isfinite(epsilon) or epsilon <= 0:
+        raise ValueError("epsilon must be positive and finite")
+    x = _as_vector(input_vector, "input_vector")
+    upstream = _as_vector(hidden_gradient, "hidden_gradient")
+    options = {"tol": 1e-11, "max_iter": 200, **(solver_options or {})}
+    equilibrium = solve_tanh_equilibrium(
+        x,
+        recurrent_weight,
+        input_weight,
+        bias,
+        require_convergence=True,
+        **options,
+    )
+    analytical = tanh_implicit_input_gradient(
+        equilibrium.hidden_state,
+        recurrent_weight,
+        input_weight,
+        upstream,
+    ).input_gradient
+    numerical = np.empty_like(x)
+    for index in range(x.size):
+        offset = np.zeros_like(x)
+        offset[index] = epsilon
+        plus = solve_tanh_equilibrium(
+            x + offset, recurrent_weight, input_weight, bias, **options
+        ).hidden_state
+        minus = solve_tanh_equilibrium(
+            x - offset, recurrent_weight, input_weight, bias, **options
+        ).hidden_state
+        numerical[index] = upstream @ (plus - minus) / (2.0 * epsilon)
+
+    difference = analytical - numerical
+    denominator = max(float(np.linalg.norm(analytical)), float(np.linalg.norm(numerical)), 1e-15)
+    norm_product = float(np.linalg.norm(analytical) * np.linalg.norm(numerical))
+    cosine = float(analytical @ numerical / norm_product) if norm_product > 0 else 1.0
+    return GradientCheckResult(
+        analytical_gradient=analytical,
+        numerical_gradient=numerical,
+        max_absolute_error=float(np.max(np.abs(difference))),
+        relative_l2_error=float(np.linalg.norm(difference) / denominator),
+        cosine_similarity=cosine,
     )
 
 
