@@ -22,6 +22,7 @@ from .experiments import (
 )
 from .ml import (
     EquilibriumDiagnostics,
+    EquilibriumTangentResult,
     ImplicitAdjointResult,
     ImplicitInputGradientResult,
     ImplicitParameterGradientResult,
@@ -29,6 +30,7 @@ from .ml import (
     solve_tanh_adjoint,
     solve_tanh_equilibrium,
     tanh_equilibrium_diagnostics,
+    tanh_equilibrium_jvp,
     tanh_implicit_input_gradient,
     tanh_implicit_parameter_gradients,
 )
@@ -38,6 +40,7 @@ __all__ = [
     "AndersonResult",
     "EquilibriumFeatureResult",
     "EquilibriumDiagnostics",
+    "EquilibriumTangentResult",
     "EquilibriumWeights",
     "ImplicitAdjointResult",
     "ImplicitInputGradientResult",
@@ -66,6 +69,7 @@ __all__ = [
     "solver_memory_sweep",
     "standardize_features",
     "tanh_equilibrium_diagnostics",
+    "tanh_equilibrium_jvp",
     "tanh_implicit_input_gradient",
     "tanh_implicit_parameter_gradients",
 ]

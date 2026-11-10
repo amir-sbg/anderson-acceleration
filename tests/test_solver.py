@@ -9,6 +9,7 @@ from anderson_acceleration import (
     solve_tanh_adjoint,
     solve_tanh_equilibrium,
     tanh_equilibrium_diagnostics,
+    tanh_equilibrium_jvp,
     tanh_implicit_input_gradient,
     tanh_implicit_parameter_gradients,
 )
@@ -356,6 +357,44 @@ def test_implicit_parameter_gradients_match_finite_difference() -> None:
     np.testing.assert_allclose(result.bias_gradient, numerical_bias, rtol=1e-5, atol=1e-7)
     assert result.recurrent_gradient.shape == recurrent.shape
     assert result.input_weight_gradient.shape == input_weight.shape
+
+
+def test_equilibrium_jvp_matches_directional_finite_difference() -> None:
+    x = np.array([0.3, -0.2])
+    direction = np.array([0.6, -0.8])
+    recurrent = np.array([[0.20, -0.04], [0.03, 0.15]])
+    input_weight = np.array([[0.5, -0.1], [0.2, 0.4]])
+    bias = np.array([0.01, -0.02])
+    hidden = solve_tanh_equilibrium(
+        x, recurrent, input_weight, bias, tol=1e-12, max_iter=60
+    ).hidden_state
+
+    result = tanh_equilibrium_jvp(hidden, recurrent, input_weight, direction)
+    epsilon = 1e-5
+    plus = solve_tanh_equilibrium(
+        x + epsilon * direction,
+        recurrent,
+        input_weight,
+        bias,
+        tol=1e-12,
+        max_iter=60,
+    ).hidden_state
+    minus = solve_tanh_equilibrium(
+        x - epsilon * direction,
+        recurrent,
+        input_weight,
+        bias,
+        tol=1e-12,
+        max_iter=60,
+    ).hidden_state
+
+    np.testing.assert_allclose(
+        result.hidden_tangent,
+        (plus - minus) / (2 * epsilon),
+        rtol=1e-5,
+        atol=1e-7,
+    )
+    assert result.linear_residual_norm < 1e-12
 
 
 def test_tanh_equilibrium_rejects_shape_mismatch() -> None:

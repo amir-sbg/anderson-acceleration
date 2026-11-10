@@ -46,6 +46,13 @@ class ImplicitParameterGradientResult:
     adjoint: ImplicitAdjointResult
 
 
+@dataclass(frozen=True)
+class EquilibriumTangentResult:
+    hidden_tangent: np.ndarray
+    linear_residual_norm: float
+    system_condition_number: float
+
+
 def solve_tanh_equilibrium(
     input_vector,
     recurrent_weight,
@@ -239,6 +246,42 @@ def tanh_implicit_parameter_gradients(
         input_weight_gradient=np.outer(preactivation_gradient, inputs),
         bias_gradient=preactivation_gradient,
         adjoint=adjoint,
+    )
+
+
+def tanh_equilibrium_jvp(
+    hidden_state,
+    recurrent_weight,
+    input_weight,
+    input_direction,
+) -> EquilibriumTangentResult:
+    """Propagate an input direction through a converged tanh equilibrium.
+
+    This solves ``(I - J_h) dh = J_x dx`` directly, which gives a forward-mode
+    Jacobian-vector product without unrolling the fixed-point iterations.
+    """
+
+    hidden = _as_vector(hidden_state, "hidden_state")
+    recurrent = _as_matrix(recurrent_weight, "recurrent_weight")
+    input_matrix = _as_matrix(input_weight, "input_weight")
+    direction = _as_vector(input_direction, "input_direction")
+    hidden_dim = hidden.shape[0]
+    if recurrent.shape != (hidden_dim, hidden_dim):
+        raise ValueError("recurrent_weight must have shape (hidden_dim, hidden_dim)")
+    if input_matrix.shape != (hidden_dim, direction.shape[0]):
+        raise ValueError("input_weight must have shape (hidden_dim, input_dim)")
+
+    derivative = 1.0 - hidden**2
+    system = np.eye(hidden_dim) - derivative[:, None] * recurrent
+    right_hand_side = derivative * (input_matrix @ direction)
+    try:
+        tangent = np.linalg.solve(system, right_hand_side)
+    except np.linalg.LinAlgError:
+        tangent = np.linalg.lstsq(system, right_hand_side, rcond=None)[0]
+    return EquilibriumTangentResult(
+        hidden_tangent=tangent,
+        linear_residual_norm=float(np.linalg.norm(system @ tangent - right_hand_side)),
+        system_condition_number=float(np.linalg.cond(system)),
     )
 
 
