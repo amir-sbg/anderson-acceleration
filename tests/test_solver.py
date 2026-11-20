@@ -68,6 +68,12 @@ def test_residual_diagnostics_flag_unstable_steps() -> None:
     assert report["worst_residual_growth"] == pytest.approx(3.0)
 
 
+def test_mixing_diagnostics_detect_dependent_history() -> None:
+    report = mixing_diagnostics([np.array([1.0, 0.0]), np.array([2.0, 0.0])])
+    assert report["residual_subspace_rank"] == 1
+    assert report["negative_coefficient_mass"] >= 0.0
+
+
 def test_linear_fixed_point_matches_closed_form_solution() -> None:
     matrix = np.array([[0.55, 0.10], [0.05, 0.40]])
     offset = np.array([1.0, -0.5])

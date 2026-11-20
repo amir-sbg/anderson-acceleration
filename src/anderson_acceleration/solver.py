@@ -111,6 +111,8 @@ def mixing_diagnostics(
         "coefficient_sum": float(coefficients.sum()),
         "coefficient_l1_norm": float(np.linalg.norm(coefficients, ord=1)),
         "max_abs_coefficient": float(np.max(np.abs(coefficients))),
+        "negative_coefficient_mass": float(np.abs(coefficients[coefficients < 0]).sum()),
+        "residual_subspace_rank": int(np.linalg.matrix_rank(matrix)),
         "effective_history_size": float(
             1.0 / max(float(np.sum(coefficients**2)), 1e-300)
         ),
