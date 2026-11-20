@@ -62,6 +62,12 @@ def test_iteration_budget_returns_state_whose_residual_was_measured() -> None:
     assert result.residual_norm == pytest.approx(np.linalg.norm(fixed_point(result.solution) - result.solution))
 
 
+def test_residual_diagnostics_flag_unstable_steps() -> None:
+    report = residual_diagnostics([1.0, 0.5, 1.5, 0.25])
+    assert report["residual_increase_steps"] == 1
+    assert report["worst_residual_growth"] == pytest.approx(3.0)
+
+
 def test_linear_fixed_point_matches_closed_form_solution() -> None:
     matrix = np.array([[0.55, 0.10], [0.05, 0.40]])
     offset = np.array([1.0, -0.5])

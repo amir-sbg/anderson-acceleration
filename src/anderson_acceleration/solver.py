@@ -53,6 +53,8 @@ def residual_diagnostics(
         "log10_residual_reduction": float(np.log10(max(initial, 1e-300) / max(final, 1e-300))),
         "last_residual_ratio": float(ratios[-1]) if ratios.size else 1.0,
         "median_residual_ratio": float(np.median(ratios)) if ratios.size else 1.0,
+        "residual_increase_steps": int(np.count_nonzero(np.diff(values) > 0)),
+        "worst_residual_growth": float(np.max(ratios)) if ratios.size else 1.0,
         "monotone_nonincreasing": monotone,
         "stagnated": bool(
             (recent[0] - recent[-1]) <= improvement_tol * max(recent[0], 1e-300)
