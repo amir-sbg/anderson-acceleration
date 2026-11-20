@@ -188,8 +188,10 @@ def anderson_accelerate(
     accelerated_steps = 0
     guard_rejections = 0
     history_restarts = 0
+    last_evaluated = x_flat.copy()
 
     for iteration in range(1, max_iter + 1):
+        last_evaluated = x_flat.copy()
         g = _evaluate_fixed_point(fixed_point, x_flat.reshape(original_shape), original_shape)
         g_flat = g.reshape(-1)
         residual = g_flat - x_flat
@@ -245,7 +247,7 @@ def anderson_accelerate(
                 accelerated_steps += 1
 
     return AndersonResult(
-        solution=x_flat.reshape(original_shape).copy(),
+        solution=last_evaluated.reshape(original_shape).copy(),
         converged=False,
         iterations=max_iter,
         residual_norm=residual_history[-1],

@@ -53,6 +53,15 @@ def test_cosine_fixed_point_needs_fewer_steps_than_picard() -> None:
     assert result.solution[0] == pytest.approx(0.7390851332, abs=1e-8)
 
 
+def test_iteration_budget_returns_state_whose_residual_was_measured() -> None:
+    fixed_point = lambda x: 0.5 * x + 1.0
+    result = anderson_accelerate(fixed_point, np.array([0.0]), memory=0, max_iter=2)
+
+    assert not result.converged
+    assert result.solution[0] == pytest.approx(1.0)
+    assert result.residual_norm == pytest.approx(np.linalg.norm(fixed_point(result.solution) - result.solution))
+
+
 def test_linear_fixed_point_matches_closed_form_solution() -> None:
     matrix = np.array([[0.55, 0.10], [0.05, 0.40]])
     offset = np.array([1.0, -0.5])
@@ -81,7 +90,7 @@ def test_memory_zero_runs_plain_fixed_point_iteration() -> None:
 
     assert not result.converged
     assert result.iterations == 5
-    assert result.solution[0] == pytest.approx(1.9375)
+    assert result.solution[0] == pytest.approx(1.875)
     assert len(result.residual_history) == 5
 
 
