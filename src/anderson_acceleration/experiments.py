@@ -94,10 +94,10 @@ def make_equilibrium_weights(
 ) -> EquilibriumWeights:
     if input_dim < 1 or hidden_dim < 1:
         raise ValueError("input_dim and hidden_dim must be positive")
-    if recurrent_scale <= 0 or recurrent_scale >= 1:
+    if not np.isfinite(recurrent_scale) or recurrent_scale <= 0 or recurrent_scale >= 1:
         raise ValueError("recurrent_scale should stay in (0, 1) for a contraction-like map")
-    if input_scale <= 0:
-        raise ValueError("input_scale must be positive")
+    if not np.isfinite(input_scale) or input_scale <= 0:
+        raise ValueError("input_scale must be positive and finite")
 
     generator = np.random.default_rng(seed)
     recurrent = generator.normal(0.0, 1.0, size=(hidden_dim, hidden_dim))

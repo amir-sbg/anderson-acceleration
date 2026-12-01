@@ -37,6 +37,15 @@ def test_two_moons_rejects_invalid_noise(noise: float) -> None:
         make_two_moons(noise=noise)
 
 
+@pytest.mark.parametrize("setting,value", [
+    ("recurrent_scale", float("nan")),
+    ("input_scale", float("inf")),
+])
+def test_equilibrium_weight_init_rejects_nonfinite_scales(setting: str, value: float) -> None:
+    with pytest.raises(ValueError, match=setting):
+        make_equilibrium_weights(input_dim=2, **{setting: value})
+
+
 def test_cosine_fixed_point_needs_fewer_steps_than_picard() -> None:
     plain = anderson_accelerate(
         np.cos,
