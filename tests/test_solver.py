@@ -46,6 +46,12 @@ def test_equilibrium_weight_init_rejects_nonfinite_scales(setting: str, value: f
         make_equilibrium_weights(input_dim=2, **{setting: value})
 
 
+def test_equilibrium_feature_batch_rejects_nonfinite_inputs() -> None:
+    weights = make_equilibrium_weights(input_dim=2, hidden_dim=3)
+    with pytest.raises(ValueError, match="inputs must contain only finite values"):
+        equilibrium_features(np.array([[0.1, 0.2], [float("nan"), 0.3]]), weights)
+
+
 def test_cosine_fixed_point_needs_fewer_steps_than_picard() -> None:
     plain = anderson_accelerate(
         np.cos,

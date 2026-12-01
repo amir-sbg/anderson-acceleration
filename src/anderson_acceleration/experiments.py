@@ -126,6 +126,8 @@ def equilibrium_features(
     inputs = np.asarray(inputs, dtype=float)
     if inputs.ndim != 2 or 0 in inputs.shape:
         raise ValueError("inputs must be a non-empty two-dimensional matrix")
+    if not np.all(np.isfinite(inputs)):
+        raise ValueError("inputs must contain only finite values")
     _validate_equilibrium_weights(weights, input_dim=inputs.shape[1])
 
     hidden_states = []
