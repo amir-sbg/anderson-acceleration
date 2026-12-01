@@ -32,6 +32,8 @@ def residual_diagnostics(
     improvement_tol: float = 1e-3,
 ) -> dict[str, float | int | bool]:
     values = _as_float_array(residual_history, "residual_history").reshape(-1)
+    if np.any(values < 0):
+        raise ValueError("residual_history norms must be non-negative")
     if stagnation_window < 1:
         raise ValueError("stagnation_window must be at least 1")
     if not np.isfinite(improvement_tol) or improvement_tol < 0:
@@ -68,6 +70,8 @@ def project_iterations_to_tolerance(
     window: int = 5,
 ) -> dict[str, float | int | None]:
     values = _as_float_array(residual_history, "residual_history").reshape(-1)
+    if np.any(values < 0):
+        raise ValueError("residual_history norms must be non-negative")
     if target <= 0 or not np.isfinite(target):
         raise ValueError("target must be positive and finite")
     if window < 1:

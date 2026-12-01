@@ -68,6 +68,13 @@ def test_residual_diagnostics_flag_unstable_steps() -> None:
     assert report["worst_residual_growth"] == pytest.approx(3.0)
 
 
+def test_residual_reports_reject_negative_norms() -> None:
+    with pytest.raises(ValueError, match="non-negative"):
+        residual_diagnostics([1.0, -0.1])
+    with pytest.raises(ValueError, match="non-negative"):
+        project_iterations_to_tolerance([1.0, -0.1], target=0.01)
+
+
 def test_mixing_diagnostics_detect_dependent_history() -> None:
     report = mixing_diagnostics([np.array([1.0, 0.0]), np.array([2.0, 0.0])])
     assert report["residual_subspace_rank"] == 1
