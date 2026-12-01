@@ -61,6 +61,17 @@ def test_ridge_fixed_point_rejects_nonfinite_optimizer_settings(setting: str, va
         fit_ridge_fixed_point(np.array([[1.0], [2.0]]), np.array([1.0, 2.0]), **{setting: value})
 
 
+@pytest.mark.parametrize("setting,value", [
+    ("learning_rate", float("nan")),
+    ("weight_decay", float("inf")),
+])
+def test_softmax_readout_rejects_nonfinite_optimizer_settings(setting: str, value: float) -> None:
+    with pytest.raises(ValueError, match=setting):
+        fit_softmax_readout(
+            np.array([[0.0], [1.0]]), np.array([0, 1]), **{setting: value}
+        )
+
+
 def test_cosine_fixed_point_needs_fewer_steps_than_picard() -> None:
     plain = anderson_accelerate(
         np.cos,

@@ -324,12 +324,12 @@ def fit_softmax_readout(
     seed: int = 0,
 ) -> ReadoutResult:
     x, y, classes = _classification_arrays(features, labels, num_classes)
-    if learning_rate <= 0:
-        raise ValueError("learning_rate must be positive")
+    if not np.isfinite(learning_rate) or learning_rate <= 0:
+        raise ValueError("learning_rate must be positive and finite")
     if epochs < 1:
         raise ValueError("epochs must be at least 1")
-    if weight_decay < 0:
-        raise ValueError("weight_decay must not be negative")
+    if not np.isfinite(weight_decay) or weight_decay < 0:
+        raise ValueError("weight_decay must be finite and non-negative")
 
     generator = np.random.default_rng(seed)
     weights = generator.normal(0.0, 0.02, size=(x.shape[1], classes))
