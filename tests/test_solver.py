@@ -113,6 +113,12 @@ def test_memory_zero_runs_plain_fixed_point_iteration() -> None:
     assert len(result.residual_history) == 5
 
 
+@pytest.mark.parametrize("budget", [2.5, True])
+def test_solver_requires_integer_iteration_budget(budget: object) -> None:
+    with pytest.raises(ValueError, match="max_iter must be a positive integer"):
+        anderson_accelerate(lambda x: x / 2, np.array([1.0]), max_iter=budget)
+
+
 def test_relative_tolerance_scales_with_large_equilibrium() -> None:
     fixed_point = lambda x: 0.5 * x + 500_000.0
 

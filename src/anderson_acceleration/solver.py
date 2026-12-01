@@ -369,8 +369,8 @@ def _validate_options(
         raise ValueError("tol must be positive")
     if rtol < 0:
         raise ValueError("rtol must be non-negative")
-    if max_iter < 1:
-        raise ValueError("max_iter must be at least 1")
+    if isinstance(max_iter, bool) or not isinstance(max_iter, Integral) or max_iter < 1:
+        raise ValueError("max_iter must be a positive integer")
     if guard_factor < 1.0:
         raise ValueError("guard_factor must be at least 1")
     if not isinstance(residual_guard, bool):
