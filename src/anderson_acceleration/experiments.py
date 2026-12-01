@@ -278,8 +278,8 @@ def fit_ridge_fixed_point(
     max_iter: int = 100,
 ) -> RidgeFixedPointResult:
     x, y = _regression_arrays(features, targets)
-    if l2_penalty < 0:
-        raise ValueError("l2_penalty must not be negative")
+    if not np.isfinite(l2_penalty) or l2_penalty < 0:
+        raise ValueError("l2_penalty must be finite and non-negative")
 
     design = np.column_stack([x, np.ones(len(x), dtype=float)])
     penalty = np.ones(design.shape[1], dtype=float)
@@ -287,8 +287,8 @@ def fit_ridge_fixed_point(
     if learning_rate is None:
         lipschitz = np.linalg.svd(design, compute_uv=False)[0] ** 2 / len(x)
         learning_rate = 0.9 / max(float(lipschitz + l2_penalty), 1e-12)
-    if learning_rate <= 0:
-        raise ValueError("learning_rate must be positive")
+    if not np.isfinite(learning_rate) or learning_rate <= 0:
+        raise ValueError("learning_rate must be positive and finite")
 
     def fixed_point(theta: np.ndarray) -> np.ndarray:
         residual = design @ theta - y

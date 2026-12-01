@@ -52,6 +52,15 @@ def test_equilibrium_feature_batch_rejects_nonfinite_inputs() -> None:
         equilibrium_features(np.array([[0.1, 0.2], [float("nan"), 0.3]]), weights)
 
 
+@pytest.mark.parametrize("setting,value", [
+    ("l2_penalty", float("nan")),
+    ("learning_rate", float("inf")),
+])
+def test_ridge_fixed_point_rejects_nonfinite_optimizer_settings(setting: str, value: float) -> None:
+    with pytest.raises(ValueError, match=setting):
+        fit_ridge_fixed_point(np.array([[1.0], [2.0]]), np.array([1.0, 2.0]), **{setting: value})
+
+
 def test_cosine_fixed_point_needs_fewer_steps_than_picard() -> None:
     plain = anderson_accelerate(
         np.cos,
