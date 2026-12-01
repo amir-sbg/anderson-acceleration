@@ -66,8 +66,8 @@ def make_two_moons(
 ) -> tuple[np.ndarray, np.ndarray]:
     if n_samples < 4:
         raise ValueError("n_samples must be at least 4")
-    if noise < 0:
-        raise ValueError("noise must not be negative")
+    if not np.isfinite(noise) or noise < 0:
+        raise ValueError("noise must be finite and non-negative")
 
     generator = np.random.default_rng(seed)
     outer_count = (n_samples + 1) // 2

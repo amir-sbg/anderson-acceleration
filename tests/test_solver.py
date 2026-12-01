@@ -31,6 +31,12 @@ from anderson_acceleration.experiments import (
 )
 
 
+@pytest.mark.parametrize("noise", [float("nan"), float("inf"), -0.1])
+def test_two_moons_rejects_invalid_noise(noise: float) -> None:
+    with pytest.raises(ValueError, match="noise"):
+        make_two_moons(noise=noise)
+
+
 def test_cosine_fixed_point_needs_fewer_steps_than_picard() -> None:
     plain = anderson_accelerate(
         np.cos,
