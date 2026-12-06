@@ -64,8 +64,8 @@ def make_two_moons(
     noise: float = 0.08,
     seed: int = 0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    if n_samples < 4:
-        raise ValueError("n_samples must be at least 4")
+    if isinstance(n_samples, bool) or not isinstance(n_samples, Integral) or n_samples < 4:
+        raise ValueError("n_samples must be an integer of at least 4")
     if not np.isfinite(noise) or noise < 0:
         raise ValueError("noise must be finite and non-negative")
 

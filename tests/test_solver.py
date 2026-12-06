@@ -37,6 +37,12 @@ def test_two_moons_rejects_invalid_noise(noise: float) -> None:
         make_two_moons(noise=noise)
 
 
+@pytest.mark.parametrize("n_samples", [3, 4.5, True])
+def test_two_moons_rejects_invalid_sample_counts(n_samples: object) -> None:
+    with pytest.raises(ValueError, match="n_samples"):
+        make_two_moons(n_samples=n_samples)  # type: ignore[arg-type]
+
+
 @pytest.mark.parametrize("setting,value", [
     ("recurrent_scale", float("nan")),
     ("input_scale", float("inf")),
