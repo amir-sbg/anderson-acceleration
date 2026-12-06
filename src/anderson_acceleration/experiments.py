@@ -399,7 +399,10 @@ def readout_probability_metrics(
     if calibration_bins < 2:
         raise ValueError("calibration_bins must be at least 2")
     probabilities = readout_probabilities(features, weights, bias)
-    labels = np.asarray(labels, dtype=int)
+    raw_labels = np.asarray(labels)
+    if not np.issubdtype(raw_labels.dtype, np.integer):
+        raise ValueError("labels must contain integer class ids")
+    labels = raw_labels.astype(int, copy=False)
     if labels.ndim != 1 or labels.shape[0] != probabilities.shape[0]:
         raise ValueError("labels must be one-dimensional and match features")
     if np.any(labels < 0) or np.any(labels >= probabilities.shape[1]):

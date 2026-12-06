@@ -672,6 +672,15 @@ def test_softmax_readout_learns_simple_boundary() -> None:
     assert 0.0 <= metrics["expected_calibration_error"] <= 1.0
 
 
+def test_probability_metrics_reject_fractional_labels() -> None:
+    features = np.array([[-1.0, 0.0], [1.0, 0.0]])
+    weights = np.zeros((2, 2))
+    bias = np.zeros(2)
+
+    with pytest.raises(ValueError, match="integer"):
+        readout_probability_metrics(features, np.array([0.5, 1.0]), weights, bias)
+
+
 def test_ridge_fixed_point_matches_closed_form_solution() -> None:
     features = np.array([[0.0], [1.0], [2.0], [3.0]])
     targets = 1.0 + 2.0 * features[:, 0]
