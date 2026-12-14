@@ -477,7 +477,10 @@ def _classification_arrays(
     num_classes: Optional[int],
 ) -> tuple[np.ndarray, np.ndarray, int]:
     x = np.asarray(features, dtype=float)
-    y = np.asarray(labels, dtype=int)
+    raw_labels = np.asarray(labels)
+    if not np.issubdtype(raw_labels.dtype, np.integer):
+        raise ValueError("labels must contain integer class ids")
+    y = raw_labels.astype(int, copy=False)
     if x.ndim != 2 or 0 in x.shape:
         raise ValueError("features must be a non-empty two-dimensional matrix")
     if y.ndim != 1 or y.shape[0] != x.shape[0]:

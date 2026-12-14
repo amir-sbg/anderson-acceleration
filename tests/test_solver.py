@@ -78,6 +78,13 @@ def test_softmax_readout_rejects_nonfinite_optimizer_settings(setting: str, valu
         )
 
 
+def test_softmax_readout_rejects_fractional_class_labels() -> None:
+    with pytest.raises(ValueError, match="integer"):
+        fit_softmax_readout(
+            np.array([[0.0], [1.0]]), np.array([0.5, 1.0])
+        )
+
+
 def test_cosine_fixed_point_needs_fewer_steps_than_picard() -> None:
     plain = anderson_accelerate(
         np.cos,
